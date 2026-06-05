@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>독도 퀴즈</title>
+
+<style>
+body{
+    margin:0;
+    font-family:"Pretendard", sans-serif;
+    background:#f3f7ff;
+}
+
+.container{
+    max-width:800px;
+    margin:50px auto;
+    padding:30px;
+}
+
+.card{
+    background:white;
+    padding:35px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.1);
+}
+
+h1{
+    color:#0057b8;
+}
+
+.progress{
+    margin-bottom:20px;
+    color:#555;
+}
+
+.question{
+    font-size:22px;
+    font-weight:bold;
+    margin-bottom:25px;
+}
+
+.option{
+    display:block;
+    width:100%;
+    padding:15px;
+    margin:10px 0;
+    border:none;
+    border-radius:12px;
+    background:#eef3ff;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.option:hover{
+    background:#dbe7ff;
+}
+
+.result{
+    margin-top:20px;
+    padding:18px;
+    border-radius:12px;
+    display:none;
+}
+
+.correct{
+    background:#dff8e5;
+}
+
+.wrong{
+    background:#ffe4e4;
+}
+
+.next{
+    margin-top:20px;
+    padding:12px 24px;
+    background:#0057b8;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    display:none;
+}
+
+.score{
+    font-size:26px;
+    text-align:center;
+}
+
+.restart{
+    margin-top:20px;
+    padding:15px;
+    width:100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+<h1>🇰🇷 독도 퀴즈</h1>
+
+<div class="progress" id="progress"></div>
+
+<div class="question" id="question"></div>
+
+<div id="options"></div>
+
+<div id="result" class="result"></div>
+
+<button id="next" class="next">
+다음 문제 →
+</button>
+
+</div>
+</div>
+
+<script>
+
+const quiz=[
+
+{
+q:"문1. 독도의 경제적 가치에 대한 설명으로 가장 적절하지 않은 것은?",
+options:[
+"난류와 한류가 교차하여 황금 어장을 형성한다.",
+"오징어와 도루묵 등 수산 자원이 풍부하다.",
+"가스 하이드레이트가 매장되어 있다.",
+"디지털 기술로 자원을 관리하고 있다.",
+"섬 전체에 거대한 나무들이 울창하다."
+],
+answer:4,
+exp:"독도는 흙이 적고 경사가 가파라 큰 나무가 자라기 어렵습니다."
+},
+
+{
+q:"문2. 독도의 지리적 위치와 환경 설명 중 옳은 것은?",
+options:[
+"오키섬에 더 가깝다",
+"동도와 서도로 나뉜다",
+"맑은 날이 많다",
+"천연기념물 제1호",
+"울릉도와 157.5km"
+],
+answer:1,
+exp:"독도는 동도와 서로 구성됩니다."
+},
+
+{
+q:"문3. 세종실록지리지가 독도가 우리 땅임을 보여주는 이유는?",
+options:[
+"소나무 기록",
+"오키섬이 조선 땅",
+"우산·무릉을 함께 기록",
+"왕이 거주",
+"가스 채굴"
+],
+answer:2,
+exp:"우산(독도)과 무릉(울릉도)을 함께 언급했습니다."
+},
+
+{
+q:"문4. 팔도총도 설명으로 옳은 것은?",
+options:[
+"현대 지도와 동일",
+"일본 영토 색",
+"석도로만 표기",
+"우산도를 함께 그림",
+"독도가 더 크게 그림"
+],
+answer:3,
+exp:"우산도를 함께 배치해 조선 영토로 인식했습니다."
+},
+
+{
+q:"문5. 대한제국 칙령 제41호 설명으로 옳은 것은?",
+options:[
+"1905년 발표",
+"석도를 관할에 포함",
+"삼척군 편입",
+"무인도 규정",
+"독도 언급 제외"
+],
+answer:1,
+exp:"울도군 관할에 석도(독도)를 포함했습니다."
+},
+
+{
+q:"문6. 개정일본여지노정전도가 독도가 한국 땅임을 보여주는 이유는?",
+options:[
+"한국인이 제작",
+"일본 색 표시",
+"일본 열도 밖에 그림",
+"군사기지 표시",
+"왕의 서명"
+],
+answer:2,
+exp:"독도와 울릉도를 일본 영토 밖으로 구분했습니다."
+},
+
+{
+q:"문7. 실효적 지배 증거가 아닌 것은?",
+options:[
+"경비대 상주",
+"주민 거주",
+"행정 주소",
+"환경·어업 관리",
+"UN 사용료"
+],
+answer:4,
+exp:"UN 사용료 개념은 없습니다."
+},
+
+{
+q:"문8. 독도의용수비대 결성 배경은?",
+options:[
+"안용복 계승",
+"6.25 혼란 속 일본 도발",
+"정부 비밀조직",
+"가스 채굴",
+"공동 관리"
+],
+answer:1,
+exp:"6.25 전쟁 중 일본 도발 대응 목적이었습니다."
+},
+
+{
+q:"문9. 독도의용수비대 성과는?",
+options:[
+"일본 본토 공격",
+"6차 교전·순시선 격퇴",
+"무교전",
+"항공기 격추",
+"함정 포획"
+],
+answer:1,
+exp:"총 6차례 교전을 치렀습니다."
+},
+
+{
+q:"문10. 오늘날 끼친 영향은?",
+options:[
+"공동 영유권",
+"분쟁지역 선포",
+"실효적 지배 유지",
+"주민 이주",
+"사유지화"
+],
+answer:2,
+exp:"국립경찰 인계 전까지 실효적 지배를 이어줬습니다."
+}
+
+];
+
+let current=0;
+let score=0;
+
+const q=document.getElementById("question");
+const options=document.getElementById("options");
+const result=document.getElementById("result");
+const next=document.getElementById("next");
+const progress=document.getElementById("progress");
+
+function showQuestion(){
+
+result.style.display="none";
+next.style.display="none";
+
+progress.innerText=
+`${current+1} / ${quiz.length}`;
+
+q.innerText=
+quiz[current].q;
+
+options.innerHTML="";
+
+quiz[current].options.forEach((v,i)=>{
+
+const btn=document.createElement("button");
+
+btn.className="option";
+
+btn.innerText=
+`${i+1}. ${v}`;
+
+btn.onclick=
+()=>check(i);
+
+options.appendChild(btn);
+
+});
+
+}
+
+function check(choice){
+
+document
+.querySelectorAll(".option")
+.forEach(b=>b.disabled=true);
+
+const now=quiz[current];
+
+result.style.display="block";
+
+if(choice===now.answer){
+
+score++;
+
+result.className=
+"result correct";
+
+result.innerHTML=
+"✅ 정답!";
+}
+else{
+
+result.className=
+"result wrong";
+
+result.innerHTML=
+`
+❌ 오답<br><br>
+정답: ${now.answer+1}번<br>
+해설: ${now.exp}
+`;
+
+}
+
+next.style.display="inline-block";
+
+}
+
+next.onclick=()=>{
+
+current++;
+
+if(current>=quiz.length){
+
+document.querySelector(".card")
+.innerHTML=`
+
+<h1>🎉 퀴즈 종료</h1>
+
+<div class="score">
+
+점수<br>
+
+<strong>
+${score}
+/
+${quiz.length}
+</strong>
+
+</div>
+
+<button
+class="restart"
+
+onclick=
+"location.reload()">
+
+다시 시작
+
+</button>
+
+`;
+
+return;
+
+}
+
+showQuestion();
+
+};
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
